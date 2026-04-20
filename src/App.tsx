@@ -14,6 +14,7 @@ import {
   Smile
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+
 import { enhanceTextForSpeech, generateSpeech, VOICES, LANGUAGES, EMOTIONS } from './lib/gemini';
 import { saveRecording, getAllRecordings, deleteRecording, AudioRecording } from './lib/db';
 

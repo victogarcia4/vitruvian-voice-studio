@@ -1,6 +1,16 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY as string });
+const getAI = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.warn('GEMINI_API_KEY is not defined. AI features will not work.');
+    return null;
+  }
+  return new GoogleGenAI({ apiKey });
+};
+
+const ai = getAI();
+
 
 export interface VoiceConfig {
   voiceName: string;
@@ -56,10 +66,15 @@ Return ONLY the resulting text with the annotations, without additional explanat
 ORIGINAL TEXT:
 ${text}`;
 
+  if (!ai) {
+    throw new Error('AI engine not initialized. Please check your API key.');
+  }
+
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
   });
+
 
   return response.text?.trim() || text;
 }
@@ -68,9 +83,14 @@ ${text}`;
  * Generates audio using Gemini 3.1 Flash TTS.
  */
 export async function generateSpeech(text: string, voiceName: string): Promise<Blob> {
+  if (!ai) {
+    throw new Error('AI engine not initialized. Please check your API key.');
+  }
+
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-tts-preview",
     contents: [{ parts: [{ text }] }],
+
     config: {
       responseModalities: [Modality.AUDIO],
       speechConfig: {
